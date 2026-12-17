@@ -1,0 +1,11 @@
+*.wav
+*.mp3
+*.m4a
+*.gguf
+*.onnx
+*.pt
+settings.json
+out/
+voices-out/
+__pycache__/
+*.pyc
