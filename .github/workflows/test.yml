@@ -1,0 +1,47 @@
+name: test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安裝 ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          ffmpeg -version | head -n 1
+          ffprobe -version | head -n 1
+
+      - name: fix.sh 測試（合成音、正向與負向）
+        run: bash tests/run_fix_tests.sh "$RUNNER_TEMP/fixtest"
+
+      - name: say.py 語法與 fix_wav_header
+        run: |
+          python3 -m py_compile use-my-voice/say.py
+          python3 tests/test_say_header.py
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+
+      - name: 內部資訊掃描（repo 必須乾淨）
+        run: bash tests/scan_internal.sh "$GITHUB_WORKSPACE"
+
+      - name: 內部資訊掃描（對照組：暫存檔必須被抓到）
+        run: |
+          ctl="$RUNNER_TEMP/scan_control"
+          mkdir -p "$ctl"
+          printf 'path C:\\Users\\x\\file.wav\n' > "$ctl/bad_path.md"
+          printf 'mail someone@example.com\n' > "$ctl/bad_mail.json"
+          if bash tests/scan_internal.sh "$ctl"; then
+            echo "掃描沒抓到故意放的內部資訊，掃描器失效"
+            exit 1
+          fi
+          echo "對照組已被抓到，掃描器有效"

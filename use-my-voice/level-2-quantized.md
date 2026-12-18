@@ -45,9 +45,35 @@
 
 先問過同意，也問過要不要下載。然後：
 
-```text
-python say.py --server tts-server的路徑 --backbone breezyvoice-lm-f16.gguf --model breezyvoice-codec-q8_0.gguf --ref-audio 參考音.wav --ref-text 逐字稿.txt --text 要念的.txt --output 新檔.wav --voice-dir 一個空資料夾
+Windows PowerShell（一行一個參數，行尾的反引號 ` 是換行接續，要一起複製）：
+
+```powershell
+python say.py `
+  --server     tts-server的路徑 `
+  --backbone   breezyvoice-lm-f16.gguf `
+  --model      breezyvoice-codec-q8_0.gguf `
+  --ref-audio  參考音.wav `
+  --ref-text   逐字稿.txt `
+  --text       要念的.txt `
+  --output     新檔.wav `
+  --voice-dir  一個空資料夾
 ```
+
+macOS 或 Linux（行尾是反斜線 \）：
+
+```bash
+python3 say.py \
+  --server     tts-server的路徑 \
+  --backbone   breezyvoice-lm-f16.gguf \
+  --model      breezyvoice-codec-q8_0.gguf \
+  --ref-audio  參考音.wav \
+  --ref-text   逐字稿.txt \
+  --text       要念的.txt \
+  --output     新檔.wav \
+  --voice-dir  一個空資料夾
+```
+
+路徑可以寫完整路徑，也可以寫相對於目前資料夾的路徑。
 
 腳本只聽 `127.0.0.1`。它會找一個沒用的埠，用完把伺服器關掉。輸出檔已存在就停，不會覆蓋。它不傳溫度、top-k、top-p、min-p、種子。作者把建議值寫在模型檔裡：溫度 1.0、top-k 25、top-p 1.0、min-p 0。腳本不改這些。`--voice-dir` 裡會留下伺服器用參考音做出來的聲音檔（`voice_` 開頭的 `.gguf` 與 `.json`），它等於使用者的聲音，不要上傳、不要分享；撤回同意或不再使用時，刪掉這個資料夾。第一次啟動要先把兩個模型讀進記憶體，可能要數分鐘，看起來像沒反應。等它自己結束。不要同時再打開第二個伺服器。
 

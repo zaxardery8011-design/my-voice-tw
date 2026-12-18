@@ -14,7 +14,7 @@ ffprobe -version
 1. 複製 `settings.example.json` 成使用者自己的 `settings.json`。不要改範例檔。同意之後才把 `voice_is_self_or_written_consent` 設成 `true`。
 2. 一次只改一個數字。工作夾用新的，例如 `out/highpass-80`。腳本不會覆寫已存在的輸出。
 3. 跑腳本。它會確認原檔雜湊沒變，也會檢查新檔解得出來。
-4. 請使用者聽。你不選邊。他選了，才把數字寫回他的 `settings.json`，並在你的筆記裡把那一筆 `heard` 設成 true。腳本自己不會把 `heard` 改成 true。
+4. 請使用者聽。你不選邊。他選了，才把數字寫回他的 `settings.json`，並在試聽紀錄 `listening-log.md` 把那一行改成 `heard=true`。這個檔放在使用者指定的工作資料夾，每試一個數字寫一行：`參數｜數值｜輸出檔｜heard=false`。腳本會印出 `heard=false` 提醒你，但不會替你寫這個檔，也不會改成 true。
 
 第一次走這圈時用單步，不要一開始就跑完整條。數字都定了、每一筆 heard 都是 true，才用預設的整條。
 
@@ -67,4 +67,4 @@ EQ：`eq_hz` 起點 `4000`，`eq_w_oct` 起點 `0.75`，`eq_gain_db` 起點 `3`�
 - 原檔還在，雜湊和開工時相同。腳本結束時會再算一次，不對就停。
 - 每支要給人聽的 wav 都解碼通過。
 - 響度數字來自該檔的 JSON 或 volumedetect 的 `max_volume`。`max_volume` 是樣本峰值，不是真峰值。`n_samples: 0` 那一行不是峰值。
-- 被採用的數字，heard 都是 true。沒聽過的仍是 false。
+- 試聽紀錄裡被採用的數字，heard 都是 true。沒聽過的仍是 false。
