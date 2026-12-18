@@ -133,15 +133,18 @@ max_volume() {
 }
 
 measure_loudness() {
-  local src="$1" stats="$2" logname="$3" back
+  local src="$1" stats="$2" logname="$3"
   if [ -e "$work_dir/$stats" ]; then echo "$stats already exists. use a new work folder." >&2; exit 1; fi
-  back=$(pwd)
-  cd "$work_dir"
   run_ffmpeg "$logname" -hide_banner -nostats -nostdin -i "$src" \
-    -af "loudnorm=I=${loud_i}:TP=${loud_tp}:LRA=${loud_lra}:print_format=json:stats_file=${stats}" \
+    -af "loudnorm=I=${loud_i}:TP=${loud_tp}:LRA=${loud_lra}:print_format=json" \
     -f null -
-  cd "$back"
-  if [ ! -f "$work_dir/$stats" ]; then echo "missing $stats" >&2; exit 1; fi
+  # loudnorm prints its JSON block to stderr (the log). keep the last { ... } block.
+  tr -d '\r' < "$work_dir/$logname" | awk '
+    /^[[:space:]]*\{[[:space:]]*$/ { buf = $0 "\n"; inb = 1; next }
+    inb { buf = buf $0 "\n"; if ($0 ~ /^[[:space:]]*\}[[:space:]]*$/) { last = buf; inb = 0 } }
+    END { printf "%s", last }
+  ' > "$work_dir/$stats"
+  if [ ! -s "$work_dir/$stats" ]; then echo "missing $stats" >&2; exit 1; fi
 }
 
 consent=$(json_token "$settings_file" voice_is_self_or_written_consent)

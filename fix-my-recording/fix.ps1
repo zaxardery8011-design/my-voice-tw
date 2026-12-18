@@ -221,18 +221,24 @@ function Measure-Loudness {
     param([string]$Path, [string]$StatsName, [string]$LogName)
     $statsPath = Join-Path $workFull $StatsName
     if (Test-Path -LiteralPath $statsPath) { throw "$StatsName already exists. use a new work folder." }
-    Push-Location -LiteralPath $workFull
-    try {
-        Invoke-Ffmpeg -LogName $LogName -ToolArgs @(
-            '-hide_banner', '-nostats', '-nostdin', '-i', $Path,
-            '-af', "loudnorm=I=${loudI}:TP=${loudTp}:LRA=${loudLra}:print_format=json:stats_file=${StatsName}",
-            '-f', 'null', '-'
-        )
+    Invoke-Ffmpeg -LogName $LogName -ToolArgs @(
+        '-hide_banner', '-nostats', '-nostdin', '-i', $Path,
+        '-af', "loudnorm=I=${loudI}:TP=${loudTp}:LRA=${loudLra}:print_format=json",
+        '-f', 'null', '-'
+    )
+    # loudnorm prints its JSON block to stderr (the log). keep the last { ... } block.
+    $last = $null
+    $buf = $null
+    foreach ($line in [System.IO.File]::ReadAllLines((Join-Path $workFull $LogName))) {
+        $t = $line.Trim()
+        if ($t -eq '{') { $buf = New-Object System.Collections.Generic.List[string]; $buf.Add($t); continue }
+        if ($null -ne $buf) {
+            $buf.Add($line)
+            if ($t -eq '}') { $last = $buf; $buf = $null }
+        }
     }
-    finally {
-        Pop-Location
-    }
-    if (-not (Test-Path -LiteralPath $statsPath)) { throw "missing $StatsName" }
+    if ($null -eq $last) { throw "missing $StatsName" }
+    [System.IO.File]::WriteAllText($statsPath, (($last -join "`n") + "`n"), (New-Object System.Text.UTF8Encoding($false)))
 }
 
 if ($Step -eq 'all' -or $Step -eq 'highpass') {
