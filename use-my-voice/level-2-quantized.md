@@ -45,10 +45,13 @@
 
 先問過同意，也問過要不要下載。然後：
 
+先照 `CONSENT.md` 準備 `settings.json`。
+
 Windows PowerShell（一行一個參數，行尾的反引號 ` 是換行接續，要一起複製）：
 
 ```powershell
 python say.py `
+  --settings   "你的工作資料夾/settings.json" `
   --server     tts-server的路徑 `
   --backbone   breezyvoice-lm-f16.gguf `
   --model      breezyvoice-codec-q8_0.gguf `
@@ -63,6 +66,7 @@ macOS 或 Linux（行尾是反斜線 \）：
 
 ```bash
 python3 say.py \
+  --settings   "你的工作資料夾/settings.json" \
   --server     tts-server的路徑 \
   --backbone   breezyvoice-lm-f16.gguf \
   --model      breezyvoice-codec-q8_0.gguf \
