@@ -168,9 +168,24 @@ def main() -> None:
     parser.add_argument("--text", required=True)
     parser.add_argument("--output", required=True)
     parser.add_argument("--voice-dir", required=True)
+    parser.add_argument(
+        "--settings", required=True,
+        help="自己的 JSON 設定檔；voice_is_self_or_written_consent 必須是 true。請先讀 CONSENT.md。",
+    )
     parser.add_argument("--gpu", action="store_true")
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
+
+    try:
+        settings = json.loads(Path(args.settings).read_text(encoding="utf-8-sig"))
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        fail("設定檔讀不起來，請提供 UTF-8 JSON 設定檔，並先讀 CONSENT.md。")
+    if not isinstance(settings, dict) or settings.get("voice_is_self_or_written_consent") is not True:
+        fail(
+            "尚未確認同意，請讀 CONSENT.md。把 fix-my-recording/settings.example.json "
+            "複製成自己的 settings.json，確認本人或書面同意後，"
+            "將 voice_is_self_or_written_consent 設為 true。不要改範例檔。"
+        )
 
     server = Path(args.server).resolve()
     backbone = Path(args.backbone).resolve()

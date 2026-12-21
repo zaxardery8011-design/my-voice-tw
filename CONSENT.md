@@ -31,6 +31,12 @@
 
 一句話也算，只要四件事都在。
 
+## 腳本的同意設定
+
+修錄音與 `use-my-voice/say.py` 共用 `voice_is_self_or_written_consent` 欄位。把 `fix-my-recording/settings.example.json` 複製到自己指定的工作資料夾，存成 `settings.json`；確認是自己的聲音，或已看到本人的同意且四件事都在之後，才把這個欄位改成 JSON 布林值 `true`。不要修改範例檔。
+
+執行 `say.py` 時，在原本指令加上 `--settings "你的工作資料夾/settings.json"`。沒有這個參數、設定檔讀不起來、欄位缺少或不是 `true`，腳本就會停，不會啟動伺服器或產生音檔。這個旗標是使用者的確認，不能代替本人的同意文字。
+
 ## 怎麼撤回
 
 本人用文字說撤回，寫上日期，留在同一份同意旁邊。撤回之後：
