@@ -12,7 +12,7 @@ ffprobe -version
 ## 聽、選、記
 
 1. 複製 `settings.example.json` 成使用者自己的 `settings.json`。不要改範例檔。同意之後才把 `voice_is_self_or_written_consent` 設成 `true`。
-2. 一次只改一個數字。工作夾用新的，例如 `out/highpass-80`。腳本不會覆寫已存在的輸出。
+2. 一次只改一個數字。工作夾由使用者指定，必須在這個說明包外，每次用新的子資料夾，例如 `<使用者工作根目錄>/highpass-80`。腳本不會覆寫已存在的輸出。
 3. 跑腳本。它會確認原檔雜湊沒變，也會檢查新檔解得出來。
 4. 請使用者聽。你不選邊。他選了，才把數字寫回他的 `settings.json`，並在試聽紀錄 `listening-log.md` 把那一行改成 `heard=true`。這個檔放在使用者指定的工作資料夾，每試一個數字寫一行：`參數｜數值｜輸出檔｜heard=false`。腳本會印出 `heard=false` 提醒你，但不會替你寫 `listening-log.md`，也不會把試聽狀態改成 true。`fix.ps1` 和 `fix.sh` 另會在工作夾寫 `last_run.json`，這是腳本的執行紀錄，不要手動修改；使用者是否聽過，只看 `listening-log.md`，不要去改 JSON 裡的 `heard=false`。
 
@@ -23,14 +23,16 @@ ffprobe -version
 Windows：
 
 ```powershell
-./fix.ps1 -InputFile 原檔 -SettingsFile .\settings.json -WorkDir .\out\run1 -Step highpass
+./fix.ps1 -InputFile 原檔 -SettingsFile .\settings.json -WorkDir '<使用者工作根目錄>\run1' -Step highpass
 ```
 
 macOS 或 Linux：
 
 ```bash
-bash ./fix.sh --input 原檔 --settings ./settings.json --work ./out/run1 --step highpass
+bash ./fix.sh --input 原檔 --settings ./settings.json --work '<使用者工作根目錄>/run1' --step highpass
 ```
+
+請先把 `<使用者工作根目錄>` 換成使用者指定、位於說明包外的實際路徑；`run1` 必須是新的工作資料夾。
 
 `--step` 可以是 `highpass`、`deesser`、`eq`、`compressor`、`loudnorm`、`limiter`。省略就是 `all`，會按設定檔把整條跑完。單步時，`-InputFile` / `--input` 用上一支耳朵選中的 wav，不是永遠用最初那支。高通那一步才從原檔的複本開始。
 
