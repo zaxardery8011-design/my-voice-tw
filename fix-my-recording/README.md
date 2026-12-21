@@ -14,7 +14,7 @@ ffprobe -version
 1. 複製 `settings.example.json` 成使用者自己的 `settings.json`。不要改範例檔。同意之後才把 `voice_is_self_or_written_consent` 設成 `true`。
 2. 一次只改一個數字。工作夾用新的，例如 `out/highpass-80`。腳本不會覆寫已存在的輸出。
 3. 跑腳本。它會確認原檔雜湊沒變，也會檢查新檔解得出來。
-4. 請使用者聽。你不選邊。他選了，才把數字寫回他的 `settings.json`，並在試聽紀錄 `listening-log.md` 把那一行改成 `heard=true`。這個檔放在使用者指定的工作資料夾，每試一個數字寫一行：`參數｜數值｜輸出檔｜heard=false`。腳本會印出 `heard=false` 提醒你，但不會替你寫這個檔，也不會改成 true。
+4. 請使用者聽。你不選邊。他選了，才把數字寫回他的 `settings.json`，並在試聽紀錄 `listening-log.md` 把那一行改成 `heard=true`。這個檔放在使用者指定的工作資料夾，每試一個數字寫一行：`參數｜數值｜輸出檔｜heard=false`。腳本會印出 `heard=false` 提醒你，但不會替你寫 `listening-log.md`，也不會把試聽狀態改成 true。`fix.ps1` 和 `fix.sh` 另會在工作夾寫 `last_run.json`，這是腳本的執行紀錄，不要手動修改；使用者是否聽過，只看 `listening-log.md`，不要去改 JSON 裡的 `heard=false`。
 
 第一次走這圈時用單步，不要一開始就跑完整條。數字都定了、每一筆 heard 都是 true，才用預設的整條。
 
