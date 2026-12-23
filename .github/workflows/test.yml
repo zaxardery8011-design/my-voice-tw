@@ -31,6 +31,11 @@ jobs:
         env:
           PYTHONDONTWRITEBYTECODE: "1"
 
+      - name: 同意關卡（沒有同意設定就必須停）
+        run: python3 tests/test_say_consent.py
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+
       - name: 內部資訊掃描（repo 必須乾淨）
         run: bash tests/scan_internal.sh "$GITHUB_WORKSPACE"
 
